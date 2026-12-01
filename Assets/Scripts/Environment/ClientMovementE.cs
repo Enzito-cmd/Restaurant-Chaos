@@ -7,6 +7,7 @@ public class ClientMovementE : MonoBehaviour
     private Action onArrived;
 
     [SerializeField] private float speed = 2f;
+    private TrafficLightController trafficController;
 
     private bool isGrounded;
 
@@ -25,7 +26,11 @@ public class ClientMovementE : MonoBehaviour
     {
         if (target == null)
             return;
-
+        if (trafficController != null &&
+    !trafficController.CanPedestriansMove)
+        {
+            return;
+        }
         transform.position = Vector3.MoveTowards(
             transform.position,
             target.position,
@@ -51,7 +56,10 @@ public class ClientMovementE : MonoBehaviour
             onArrived = null;
         }
     }
-
+    public void SetTrafficController(TrafficLightController controller)
+    {
+        trafficController = controller;
+    }
     private void OnCollisionStay(Collision collision)
     {
         if (collision.gameObject.CompareTag("Ground"))

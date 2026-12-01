@@ -23,6 +23,7 @@ public class CarMovement : MonoBehaviour
     [Header("Sensor")]
     [SerializeField] private CarSensor frontSensor;
 
+
     private bool pedestrianDetected;
 
     private Transform target;
@@ -30,12 +31,27 @@ public class CarMovement : MonoBehaviour
 
     private float currentSpeed;
 
+    [Header("Traffic Lights")]
+    private TrafficLightController trafficController;
+    private Transform stopPoint;
+    private int routeIndex;
+    private bool passedStopPoint;
+
     public void SetTarget(
-        Transform newTarget,
-        Action reachedTargetCallback)
+    Transform newTarget,
+    Action reachedTargetCallback,
+    TrafficLightController controller,
+    int newRouteIndex,
+    Transform newStopPoint)
     {
         target = newTarget;
         onReachedTarget = reachedTargetCallback;
+
+        trafficController = controller;
+        routeIndex = newRouteIndex;
+        stopPoint = newStopPoint;
+
+        passedStopPoint = false;
 
         currentSpeed = moveSpeed;
         pedestrianDetected = false;
@@ -76,40 +92,50 @@ public class CarMovement : MonoBehaviour
         }
     }
 
+
     private void MoveTowardsTarget()
     {
         if (target == null)
             return;
 
-        Vector3 direction = target.position - transform.position;
+        if (Vector3.Distance(transform.position, target.position) <= arrivalDistance)
+        {
+            Action callback = onReachedTarget;
+
+            target = null;
+            onReachedTarget = null;
+
+            callback?.Invoke();
+            return;
+        }
+
+        bool green = trafficController != null &&
+                     trafficController.CanCarsMove(routeIndex);
+
+        float stopDistance = stopPoint != null
+            ? Vector3.Distance(transform.position, stopPoint.position)
+            : 0f;
+
+        if (!passedStopPoint && green)
+        {
+            if (stopPoint == null || stopDistance <= arrivalDistance)
+                passedStopPoint = true;
+        }
+
+        bool redLight = !green && !passedStopPoint;
+
+        // Si está en rojo, su destino temporal es la línea de detención.
+        Transform destination = redLight && stopPoint != null
+            ? stopPoint
+            : target;
+
+        Vector3 direction = destination.position - transform.position;
         direction.y = 0f;
 
         float distance = direction.magnitude;
 
-        // Si llegó al endPoint, termina el recorrido.
-        if (distance <= arrivalDistance)
-        {
-            // Guardamos el callback.
-            Action callback = onReachedTarget;
-
-            // Limpiamos los datos del recorrido.
-            target = null;
-            onReachedTarget = null;
-
-            // Devolvemos el auto al pool.
-            if (callback != null)
-            {
-                callback.Invoke();
-            }
-            else
-            {
-                gameObject.SetActive(false);
-            }
-
-            return;
-        }
-
-        direction.Normalize();
+        if (distance > 0f)
+            direction.Normalize();
 
         DetectPedestrian(direction);
 
@@ -119,10 +145,15 @@ public class CarMovement : MonoBehaviour
             frontSensor != null &&
             frontSensor.PedestrianInside;
 
+        bool waitingAtStopPoint =
+            redLight &&
+            (stopPoint == null || stopDistance <= arrivalDistance);
+
         bool shouldBrake =
             pedestrianDetected ||
             emergencyStop ||
-            carAhead;
+            carAhead ||
+            waitingAtStopPoint;
 
         if (shouldBrake)
         {
@@ -144,16 +175,20 @@ public class CarMovement : MonoBehaviour
         transform.position +=
             direction * currentSpeed * Time.deltaTime;
 
-        Quaternion targetRotation =
-            Quaternion.LookRotation(direction) *
-            Quaternion.Euler(0f, -90f, 0f);
+        if (direction != Vector3.zero)
+        {
+            Quaternion targetRotation =
+                Quaternion.LookRotation(direction) *
+                Quaternion.Euler(0f, -90f, 0f);
 
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation,
-            targetRotation,
-            rotationSpeed * Time.deltaTime
-        );
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                targetRotation,
+                rotationSpeed * Time.deltaTime
+            );
+        }
     }
+
 
     private bool IsCarAhead(Vector3 direction)
     {

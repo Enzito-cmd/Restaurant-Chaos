@@ -22,6 +22,9 @@ public class ClientSpawnerE : MonoBehaviour
 
     private List<GameObject> clientPool = new List<GameObject>();
 
+    [Header("Traffic Lights")]
+    [SerializeField] private TrafficLightController trafficController;
+
     private void Start()
     {
         CreatePool();
@@ -94,6 +97,8 @@ public class ClientSpawnerE : MonoBehaviour
         client.transform.rotation = spawnPoint.rotation;
         ClientMovementE movement =
             client.GetComponent<ClientMovementE>();
+
+        movement.SetTrafficController(trafficController);
 
         if (movement == null)
             return;

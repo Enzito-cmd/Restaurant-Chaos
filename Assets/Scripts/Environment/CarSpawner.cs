@@ -21,6 +21,10 @@ public class CarSpawner : MonoBehaviour
 
     private List<GameObject> carPool = new List<GameObject>();
 
+    [Header("Traffic Lights")]
+    [SerializeField] private TrafficLightController trafficController;
+    [SerializeField] private Transform[] stopPoints;
+
     private void Start()
     {
         CreatePool();
@@ -100,8 +104,11 @@ public class CarSpawner : MonoBehaviour
 
         carMovement.SetTarget(
             endPoint,
-            () => ReturnCarToPool(car)
-        );
+    () => ReturnCarToPool(car),
+    trafficController,
+    spawnIndex,
+    stopPoints[spawnIndex]
+);
         car.SetActive(true);
     }
 
