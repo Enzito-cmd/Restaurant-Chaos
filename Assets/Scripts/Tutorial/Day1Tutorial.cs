@@ -128,23 +128,42 @@ namespace RestaurantChaos.Tutorial
                 yield return ShowSigns(seatClientSigns, seatClientSignsEs);
             }
 
+            ClientChair[] chairs = FindObjectsByType<ClientChair>(FindObjectsSortMode.None);
+
             while (client != null && !(client.CurrentState is SitState))
             {
-                bool shouldPoint = !client.IsFollowingPlayer;
-
-                if (shouldPoint && !pointer.IsPointing)
+                if (client.IsFollowingPlayer)
+                {
+                    pointer.ShowPathTo(FindNearestFreeChair(chairs));
+                }
+                else if (!pointer.IsPointing)
                 {
                     pointer.PointAtCharacter(client.transform);
-                }
-                else if (!shouldPoint && pointer.IsPointing)
-                {
-                    pointer.Clear();
                 }
 
                 yield return null;
             }
 
             pointer.Clear();
+        }
+
+        private Transform FindNearestFreeChair(ClientChair[] chairs)
+        {
+            Transform nearest = null;
+            float nearestDistance = float.MaxValue;
+
+            foreach (ClientChair chair in chairs)
+            {
+                float distance = (chair.transform.position - player.transform.position).sqrMagnitude;
+
+                if (chair.IsSittable && !chair.IsOccupied && distance < nearestDistance)
+                {
+                    nearest = chair.transform;
+                    nearestDistance = distance;
+                }
+            }
+
+            return nearest;
         }
 
         private IEnumerator OrderStep()

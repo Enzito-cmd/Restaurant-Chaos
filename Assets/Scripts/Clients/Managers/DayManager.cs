@@ -273,6 +273,26 @@ namespace RestaurantChaos.Clients
             return 0;
         }
 
+        private int ResolveLevelNumber(int index)
+        {
+            if (days[index].tutorial != null)
+            {
+                return 0;
+            }
+
+            int levelNumber = 0;
+
+            for (int i = 0; i <= index; i++)
+            {
+                if (days[i].tutorial == null)
+                {
+                    levelNumber++;
+                }
+            }
+
+            return levelNumber;
+        }
+
         private void StartDay(int index)
         {
             if (index < 0 || index >= days.Length) return;
@@ -284,6 +304,7 @@ namespace RestaurantChaos.Clients
             currentDayIndex = index;
             currentTutorial = setup.tutorial;
 
+            GameAnalytics.StartLevel(ResolveLevelNumber(index));
             ResetPlayerCameraAndMoney();
             UnlockStationsUpTo(index);
             ClearRestingPlates();

@@ -67,6 +67,7 @@ namespace RestaurantChaos.Clients
         public Vector3 SitOffset => sitOffset;
 
         public bool IsFrontOfQueue { get; set; } = true;
+        public int TableNumber { get; private set; } = -1;
 
         public bool IsFollowingPlayer => stateMachine.Current is FollowPlayerState;
         public bool IsChasing => stateMachine.Current is AngryChaseState;
@@ -77,7 +78,15 @@ namespace RestaurantChaos.Clients
         public ClientChair CurrentChair
         {
             get { return currentChair; }
-            set { currentChair = value; }
+            set
+            {
+                currentChair = value;
+
+                if (value != null)
+                {
+                    TableNumber = value.TableNumber;
+                }
+            }
         }
 
         public MealDefinition ChosenMeal

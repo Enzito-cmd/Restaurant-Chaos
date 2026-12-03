@@ -27,6 +27,7 @@ namespace RestaurantChaos.Clients
 
             if (remaining <= 0f)
             {
+                GameAnalytics.ClientServed(client);
                 client.SpawnMoneyOnTable();
                 client.ChangeState(new LeaveState(client));
             }

@@ -228,11 +228,12 @@ public class TempuraController : MonoBehaviour
     private void FailRound()
     {
         currentMistakes++;
-        UpdatePanel();
 
         if (currentMistakes >= maxMistakes)
         {
+            UpdatePanel();
             SoundManager.Instance?.PlaySound(SoundType.TempuraLose);
+            GameAnalytics.DishLost(ItemType.FriedTempura);
             LoseMinigame();
             return;
         }
@@ -250,6 +251,7 @@ public class TempuraController : MonoBehaviour
 
         yield return new WaitForSeconds(failDelay);
 
+        UpdatePanel();
         StartRound();
 
         failRoutine = null;

@@ -1,4 +1,5 @@
 using System.Collections;
+using RestaurantChaos.Tutorial;
 using UnityEngine;
 using TMPro;
 
@@ -39,6 +40,7 @@ public class WokCookPhase : MonoBehaviour
 
     [Header("Toss Skillcheck")]
     [SerializeField] private WokTossPhase tossPhase;
+    [SerializeField] private MinigameGuide tossGuide;
     [SerializeField] private float tossDistance = 1.5f;
 
     [Header("Cursor")]
@@ -372,6 +374,11 @@ public class WokCookPhase : MonoBehaviour
             if ((wokTransform.position - startPos).sqrMagnitude <= RecenterDistance * RecenterDistance)
             {
                 isRecentering = false;
+
+                if (tossGuide != null)
+                {
+                    StartCoroutine(tossGuide.PlayIfNeeded());
+                }
             }
 
             return;

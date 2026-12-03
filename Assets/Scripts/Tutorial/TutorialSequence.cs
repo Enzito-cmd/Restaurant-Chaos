@@ -82,7 +82,8 @@ namespace RestaurantChaos.Tutorial
         {
             DayManager.Instance.SetOpeningAllowed(true);
 
-            pointer.PointAt(doorPoint, true);
+            pointer.PointAt(doorPoint, false);
+            pointer.HideArrowModels();
 
             while (!DayManager.Instance.IsRestaurantOpen)
             {

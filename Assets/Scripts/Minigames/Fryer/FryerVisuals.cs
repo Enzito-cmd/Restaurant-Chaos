@@ -22,13 +22,15 @@ public class FryerVisuals : MonoBehaviour
     private float shakeOffset;
     private Coroutine shakeRoutine;
 
-    [Header("Tempuras Physics")]
+    [Header("Tempuras")]
     public GameObject tempuraPrefab;
     public Transform[] spawnPoints;
-    public float bumpForce = 2f;
-    public float torqueForce = 1f;
+    [SerializeField] private float hopHeight = 0.4f;
+    [SerializeField] private float hopDuration = 0.4f;
 
     private List<Rigidbody> spawnedTempuras = new List<Rigidbody>();
+    private readonly List<Pose> restPoses = new List<Pose>();
+    private Coroutine hopRoutine;
 
     [Header("Frying Look")]
     public Material tempuraMaterial;
@@ -132,14 +134,28 @@ public class FryerVisuals : MonoBehaviour
 
     public void MoveBasketDown()
     {
+        CarryTempuras();
+
         if (basketDownPoint != null) targetBasketPos = basketDownPoint.position;
-        WakeUpTempuras();
     }
 
     public void MoveBasketUp()
     {
         if (basketUpPoint != null) targetBasketPos = basketUpPoint.position;
-        WakeUpTempuras();
+    }
+
+    private void CarryTempuras()
+    {
+        restPoses.Clear();
+
+        foreach (Rigidbody rb in spawnedTempuras)
+        {
+            rb.isKinematic = true;
+            rb.detectCollisions = false;
+            rb.transform.SetParent(basket, true);
+
+            restPoses.Add(new Pose(rb.transform.localPosition, rb.transform.localRotation));
+        }
     }
 
     public IEnumerator ServeTempuras()
@@ -148,15 +164,6 @@ public class FryerVisuals : MonoBehaviour
 
         plate.position = plateStartPoint.position;
         plate.gameObject.SetActive(true);
-
-        foreach (Rigidbody tempura in spawnedTempuras)
-        {
-            if (tempura == null) continue;
-
-            tempura.isKinematic = true;
-            tempura.detectCollisions = false;
-            tempura.transform.SetParent(basket, true);
-        }
 
         SoundManager.Instance?.PlaySound(SoundType.PlateSlide);
 
@@ -216,17 +223,6 @@ public class FryerVisuals : MonoBehaviour
         basket.rotation = to;
     }
 
-    private void WakeUpTempuras()
-    {
-        foreach (Rigidbody rb in spawnedTempuras)
-        {
-            if (rb != null)
-            {
-                rb.WakeUp();
-            }
-        }
-    }
-
     public void ShakeBasket()
     {
         if (shakeRoutine != null)
@@ -252,13 +248,43 @@ public class FryerVisuals : MonoBehaviour
 
     public void BumpTempuras()
     {
-        foreach (Rigidbody rb in spawnedTempuras)
+        if (hopRoutine != null)
         {
-            if (rb != null)
-            {
-                rb.AddForce(Vector3.up * bumpForce, ForceMode.Impulse);
-                rb.AddTorque(Random.insideUnitSphere * torqueForce, ForceMode.Impulse);
-            }
+            StopCoroutine(hopRoutine);
+        }
+
+        hopRoutine = StartCoroutine(Hop());
+    }
+
+    private IEnumerator Hop()
+    {
+        Vector3[] spinAxes = new Vector3[restPoses.Count];
+
+        for (int i = 0; i < spinAxes.Length; i++)
+        {
+            spinAxes[i] = Random.onUnitSphere;
+        }
+
+        for (float t = 0f; t < 1f; t += Time.deltaTime / hopDuration)
+        {
+            PoseTempuras(spinAxes, t);
+
+            yield return null;
+        }
+
+        PoseTempuras(spinAxes, 1f);
+        hopRoutine = null;
+    }
+
+    private void PoseTempuras(Vector3[] spinAxes, float t)
+    {
+        for (int i = 0; i < restPoses.Count; i++)
+        {
+            Transform tempura = spawnedTempuras[i].transform;
+
+            tempura.localPosition = restPoses[i].position;
+            tempura.position += Vector3.up * (Mathf.Sin(t * Mathf.PI) * hopHeight);
+            tempura.localRotation = Quaternion.AngleAxis(360f * t, spinAxes[i]) * restPoses[i].rotation;
         }
     }
 
@@ -315,5 +341,6 @@ public class FryerVisuals : MonoBehaviour
             if (rb != null) Destroy(rb.gameObject);
         }
         spawnedTempuras.Clear();
+        restPoses.Clear();
     }
 }

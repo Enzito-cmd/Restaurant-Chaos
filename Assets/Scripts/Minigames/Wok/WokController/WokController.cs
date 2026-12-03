@@ -159,6 +159,8 @@ public class WokController : MonoBehaviour
         }
         else
         {
+            GameAnalytics.DishLost(ItemType.WokRice);
+
             if (SoundManager.Instance != null)
             {
                 SoundManager.Instance.PlaySound(SoundType.CookingFail);

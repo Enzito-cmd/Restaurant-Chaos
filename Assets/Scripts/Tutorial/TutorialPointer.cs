@@ -38,6 +38,10 @@ namespace RestaurantChaos.Tutorial
         [SerializeField] private RectTransform edgeArrow;
         [SerializeField] private float edgeMargin = 80f;
 
+        [Header("Floor Path")]
+        [SerializeField] private TutorialPath floorPath;
+
+        private Transform pathTarget;
         private readonly List<ArrowMarker> arrows = new List<ArrowMarker>();
         private readonly List<SkinnedMeshRenderer> bodyRenderers = new List<SkinnedMeshRenderer>();
         private Transform glowTarget;
@@ -95,6 +99,24 @@ namespace RestaurantChaos.Tutorial
             UpdatePositions();
         }
 
+        public void ShowPathTo(Transform target)
+        {
+            Clear();
+
+            pathTarget = target;
+        }
+
+        public void HideArrowModels()
+        {
+            foreach (ArrowMarker marker in arrows)
+            {
+                if (marker.anchor != null)
+                {
+                    marker.anchor.gameObject.SetActive(false);
+                }
+            }
+        }
+
         public void PointAtAll(List<Transform> targets)
         {
             if (glowTarget == null && HasSameArrowTargets(targets))
@@ -127,6 +149,7 @@ namespace RestaurantChaos.Tutorial
 
             arrows.Clear();
             glowTarget = null;
+            pathTarget = null;
 
             if (glowInstance != null)
             {
@@ -204,27 +227,82 @@ namespace RestaurantChaos.Tutorial
             }
 
             UpdatePositions();
-            UpdateEdgeArrow();
+
+            bool canGuide = CanGuide();
+
+            UpdateEdgeArrow(canGuide);
+            UpdateFloorPath(canGuide);
         }
 
-        private void UpdateEdgeArrow()
+        private bool CanGuide()
+        {
+            if (Time.timeScale <= 0f || TutorialSignUI.IsAnySignShowing || WorldTime.IsMenuPaused)
+            {
+                return false;
+            }
+
+            return MinigameManager.Instance == null || !MinigameManager.Instance.IsBusy;
+        }
+
+        private void UpdateFloorPath(bool canGuide)
+        {
+            if (floorPath == null)
+            {
+                return;
+            }
+
+            Transform target = FindPathTarget();
+
+            if (canGuide && target != null)
+            {
+                floorPath.Show(GetAimPosition(target));
+            }
+            else
+            {
+                floorPath.Hide();
+            }
+        }
+
+        private Transform FindPathTarget()
+        {
+            if (pathTarget != null)
+            {
+                return pathTarget;
+            }
+
+            if (glowTarget != null)
+            {
+                return glowTarget;
+            }
+
+            Transform nearest = null;
+            float nearestDistance = float.MaxValue;
+
+            foreach (ArrowMarker marker in arrows)
+            {
+                float distance = (marker.target.position - floorPath.Origin).sqrMagnitude;
+
+                if (distance < nearestDistance)
+                {
+                    nearest = marker.target;
+                    nearestDistance = distance;
+                }
+            }
+
+            return nearest;
+        }
+
+        private void UpdateEdgeArrow(bool canGuide)
         {
             if (edgeArrow == null || worldCamera == null)
             {
                 return;
             }
 
-            bool canShow = arrows.Count > 0 && Time.timeScale > 0f && !TutorialSignUI.IsAnySignShowing && !WorldTime.IsMenuPaused;
-
-            if (canShow && MinigameManager.Instance != null && MinigameManager.Instance.IsBusy)
-            {
-                canShow = false;
-            }
-
             bool hasOffscreenTarget = false;
             Vector2 direction = Vector2.up;
 
-            if (canShow)
+            if (canGuide)
             {
                 hasOffscreenTarget = TryGetOffscreenDirection(out direction);
             }

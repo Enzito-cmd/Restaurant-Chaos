@@ -17,6 +17,8 @@ namespace RestaurantChaos.Clients
 
         public override void Enter()
         {
+            GameAnalytics.ClientExpelled(client);
+
             client.Patience.Stop();
             client.OrderDisplay.Clear();
 

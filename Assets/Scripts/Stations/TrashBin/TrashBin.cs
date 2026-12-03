@@ -11,6 +11,13 @@ public class TrashBin : MonoBehaviour, IInteractable
         {
             if (playerHoldSystem.IsHoldingItem)
             {
+                HoldableItem item = playerHoldSystem.GetHeldItem().GetComponentInChildren<HoldableItem>();
+
+                if (item != null)
+                {
+                    GameAnalytics.DishTrashed(item.itemType);
+                }
+
                 playerHoldSystem.ClearHeldItem();
                 SoundManager.Instance?.PlaySound(SoundType.TrashThrow);
             }

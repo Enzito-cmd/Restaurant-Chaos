@@ -257,7 +257,11 @@ public class FryerController : MonoBehaviour
             visuals.ShakeBasket();
         }
 
-        if (currentFails >= fails) EndMinigame(false);
+        if (currentFails >= fails)
+        {
+            GameAnalytics.DishLost(ItemType.FriedTempura);
+            EndMinigame(false);
+        }
     }
 
     private void GenerateNewZone()

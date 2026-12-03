@@ -42,6 +42,11 @@ public class SettingsMenu : MonoBehaviour
         );
     }
 
+    private void OnDisable()
+    {
+        GameAnalytics.ConfigurationClosed(masterSlider.value, musicSlider.value, soundSlider.value);
+    }
+
     public void SetSoundVolume(float value)
     {
         if (SoundManager.Instance != null)
