@@ -6,7 +6,7 @@ namespace RestaurantChaos.Tutorial
     {
         [SerializeField] private RectTransform icon;
         [SerializeField] private float lift = 50f;
-        [SerializeField] private float period = 1f;
+        [SerializeField] private float bounceDuration = 0.45f;
 
         private Vector2 basePosition;
 
@@ -17,9 +17,9 @@ namespace RestaurantChaos.Tutorial
 
         private void Update()
         {
-            float t = Mathf.Repeat(Time.unscaledTime / period, 1f);
+            float height = Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI / bounceDuration));
 
-            icon.anchoredPosition = basePosition + Vector2.up * (Mathf.SmoothStep(0f, 1f, t) * lift);
+            icon.anchoredPosition = basePosition + Vector2.up * (height * lift);
         }
     }
 }

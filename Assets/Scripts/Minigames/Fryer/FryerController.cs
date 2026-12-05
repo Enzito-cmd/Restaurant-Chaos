@@ -259,7 +259,7 @@ public class FryerController : MonoBehaviour
 
         if (currentFails >= fails)
         {
-            GameAnalytics.DishLost(ItemType.FriedTempura);
+            GameAnalytics.MinigameLost(ItemType.FriedTempura);
             EndMinigame(false);
         }
     }

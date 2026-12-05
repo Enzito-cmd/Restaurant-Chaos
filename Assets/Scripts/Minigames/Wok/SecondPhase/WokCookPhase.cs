@@ -374,11 +374,7 @@ public class WokCookPhase : MonoBehaviour
             if ((wokTransform.position - startPos).sqrMagnitude <= RecenterDistance * RecenterDistance)
             {
                 isRecentering = false;
-
-                if (tossGuide != null)
-                {
-                    StartCoroutine(tossGuide.PlayIfNeeded());
-                }
+                StartCoroutine(ShowTossHint());
             }
 
             return;
@@ -394,6 +390,20 @@ public class WokCookPhase : MonoBehaviour
             isTossing = true;
             isDragging = false;
             tossRoutine = StartCoroutine(TossRoutine());
+        }
+    }
+
+    private IEnumerator ShowTossHint()
+    {
+        if (tossGuide != null)
+        {
+            yield return tossGuide.PlayIfNeeded();
+            yield return new WaitWhile(() => tossGuide.IsSignShowing);
+        }
+
+        if (isTossPhase && !isTossing)
+        {
+            tossPhase.SetHintVisible(true);
         }
     }
 

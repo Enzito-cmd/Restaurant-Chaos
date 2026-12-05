@@ -4,7 +4,7 @@ namespace RestaurantChaos.Clients
     {
         protected override void OnPatienceExpired()
         {
-            GameAnalytics.ClientLeft(this);
+            GameAnalytics.ClientGaveUp(this);
             ChangeState(new LeaveState(this));
         }
     }

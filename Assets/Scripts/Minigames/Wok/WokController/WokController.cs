@@ -159,7 +159,7 @@ public class WokController : MonoBehaviour
         }
         else
         {
-            GameAnalytics.DishLost(ItemType.WokRice);
+            GameAnalytics.MinigameLost(ItemType.WokRice);
 
             if (SoundManager.Instance != null)
             {

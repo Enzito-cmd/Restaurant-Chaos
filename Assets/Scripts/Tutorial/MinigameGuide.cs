@@ -32,6 +32,7 @@ namespace RestaurantChaos.Tutorial
         private int lastPlayedDay = -1;
 
         public Collider LastClickedCollider { get; private set; }
+        public bool IsSignShowing => signUI.IsShowing;
 
         public IEnumerator PlayIfNeeded()
         {

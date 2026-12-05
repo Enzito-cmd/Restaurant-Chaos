@@ -216,6 +216,7 @@ namespace RestaurantChaos.Clients
             if (IsRestaurantOpen) return;
 
             IsRestaurantOpen = true;
+            GameAnalytics.LevelStarted();
             SoundManager.Instance?.PlaySound(SoundType.DoorOpen);
 
             if (spawner != null)
@@ -304,7 +305,7 @@ namespace RestaurantChaos.Clients
             currentDayIndex = index;
             currentTutorial = setup.tutorial;
 
-            GameAnalytics.StartLevel(ResolveLevelNumber(index));
+            GameAnalytics.SetLevel(ResolveLevelNumber(index));
             ResetPlayerCameraAndMoney();
             UnlockStationsUpTo(index);
             ClearRestingPlates();

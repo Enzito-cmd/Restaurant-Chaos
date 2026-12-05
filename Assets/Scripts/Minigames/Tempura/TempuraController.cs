@@ -233,7 +233,7 @@ public class TempuraController : MonoBehaviour
         {
             UpdatePanel();
             SoundManager.Instance?.PlaySound(SoundType.TempuraLose);
-            GameAnalytics.DishLost(ItemType.FriedTempura);
+            GameAnalytics.MinigameLost(ItemType.FriedTempura);
             LoseMinigame();
             return;
         }

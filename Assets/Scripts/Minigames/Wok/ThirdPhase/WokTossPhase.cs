@@ -55,8 +55,6 @@ public class WokTossPhase : MonoBehaviour
             slider.gameObject.SetActive(true);
         }
 
-        SetHintVisible(true);
-
         if (rawRice != null)
         {
             rawRice.gameObject.SetActive(false);
@@ -78,7 +76,7 @@ public class WokTossPhase : MonoBehaviour
         }
     }
 
-    private void SetHintVisible(bool visible)
+    public void SetHintVisible(bool visible)
     {
         if (hint != null)
         {
