@@ -12,7 +12,8 @@ public class PedestrianQueue : MonoBehaviour
     private class QueueData
     {
         public Transform stopPoint;
-        public List<ClientMovementE> pedestrians = new List<ClientMovementE>();
+        public List<ClientMovementE> pedestrians =
+            new List<ClientMovementE>();
     }
 
     private List<QueueData> queues = new List<QueueData>();
@@ -26,7 +27,6 @@ public class PedestrianQueue : MonoBehaviour
         }
 
         Instance = this;
-
         FindAllStopPoints();
     }
 
@@ -34,14 +34,13 @@ public class PedestrianQueue : MonoBehaviour
     {
         queues.Clear();
 
-        GameObject[] points = GameObject.FindGameObjectsWithTag("StopPoint");
+        GameObject[] points =
+            GameObject.FindGameObjectsWithTag("StopPoint");
 
         foreach (GameObject point in points)
         {
             QueueData queue = new QueueData();
-
             queue.stopPoint = point.transform;
-
             queues.Add(queue);
         }
 
@@ -92,7 +91,26 @@ public class PedestrianQueue : MonoBehaviour
         queues[index].pedestrians.Remove(pedestrian);
     }
 
-    public Vector3 GetWaitingPosition(ClientMovementE pedestrian, int index)
+    // COMPROBAR SI ES EL PRIMERO DE LA FILA
+    public bool IsFirstInQueue(ClientMovementE pedestrian, int index)
+    {
+        if (!IsValid(index) || pedestrian == null)
+            return false;
+
+        List<ClientMovementE> pedestrians =
+            queues[index].pedestrians;
+
+        pedestrians.RemoveAll(p => p == null);
+
+        if (pedestrians.Count == 0)
+            return false;
+
+        return pedestrians[0] == pedestrian;
+    }
+
+    public Vector3 GetWaitingPosition(
+        ClientMovementE pedestrian,
+        int index)
     {
         if (!IsValid(index))
             return pedestrian.transform.position;
@@ -120,8 +138,6 @@ public class PedestrianQueue : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this)
-        {
             Instance = null;
-        }
     }
 }
