@@ -103,6 +103,8 @@ public class ClientSpawnerE : MonoBehaviour
             client.transform.position = spawnPoint.position;
             client.transform.rotation = spawnPoint.rotation;
 
+            client.SetActive(true);
+
             movement.SetTrafficController(trafficController);
             movement.SetSpeed(clientSpeed);
 
@@ -111,8 +113,6 @@ public class ClientSpawnerE : MonoBehaviour
                 () => ReturnClientToPool(client),
                 index
             );
-
-            client.SetActive(true);
             return;
         }
     }

@@ -1,37 +1,44 @@
-
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 
 public class ClientMovementE : MonoBehaviour
 {
+    private enum State
+    {
+        Walking,        // Camina hacia el destino
+        GoingToQueue,   // Se ha parado en rojo y va a su sitio en la fila
+        Waiting         // Está parado en la fila
+    }
+
     [Header("Movement")]
     [SerializeField] private float speed = 2f;
     [SerializeField] private float acceleration = 5f;
     [SerializeField] private float arrivalDistance = 0.2f;
 
-    [Header("Queue")]
-    [SerializeField] private float releaseDelay = 0.8f;
-
     private Transform target;
     private Action onArrived;
 
     private TrafficLightController trafficController;
-    private PedestrianQueue pedestrianQueue;
 
     private int routeIndex;
-    private int stopPointIndex = -1;
 
     private float currentSpeed;
-    private bool registeredInQueue;
 
-    private bool isWaiting;
+    private State state = State.Walking;
+
     private Vector3 frozenPosition;
 
-    private bool releaseDelayStarted;
-    private float releaseTimer;
+    // Fila en la que está (-1 si no está en ninguna)
+    private int queueIndex = -1;
+
+    // Stop points ya comprobados en este recorrido
+    private HashSet<int> checkedStopPoints = new HashSet<int>();
+
+    private Quaternion initialRotation;
 
     private Animator animator;
-    private Quaternion initialRotation;
+    private Rigidbody rb;
 
     public void SetSpeed(float newSpeed)
     {
@@ -45,14 +52,16 @@ public class ClientMovementE : MonoBehaviour
 
     private void Awake()
     {
-        initialRotation = transform.rotation;
-
         animator = GetComponentInChildren<Animator>();
+        rb = GetComponent<Rigidbody>();
 
+        SetRootMotion(true);
+    }
+
+    private void SetRootMotion(bool active)
+    {
         if (animator != null)
-        {
-            animator.applyRootMotion = false;
-        }
+            animator.applyRootMotion = active;
     }
 
     public void SetTarget(
@@ -60,146 +69,171 @@ public class ClientMovementE : MonoBehaviour
         Action callback,
         int newRouteIndex)
     {
-        RemoveFromQueue();
+        LeaveQueue();
 
         target = newTarget;
         onArrived = callback;
         routeIndex = newRouteIndex;
 
+        initialRotation = transform.rotation;
+
         currentSpeed = 0f;
-        stopPointIndex = -1;
-        registeredInQueue = false;
+        state = State.Walking;
+        checkedStopPoints.Clear();
 
-        isWaiting = false;
-        releaseDelayStarted = false;
-        releaseTimer = 0f;
+        if (animator != null)
+        {
+            animator.enabled = true;
+            animator.speed = 1f;
+            SetRootMotion(true);
+        }
 
-        pedestrianQueue = PedestrianQueue.Instance;
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
+        }
     }
 
     private void Update()
     {
-        // Mantener la rotación inicial.
         transform.rotation = initialRotation;
 
         if (target == null || trafficController == null)
             return;
 
-        if (pedestrianQueue == null)
-            pedestrianQueue = PedestrianQueue.Instance;
+        bool isGreen =
+            trafficController.CanPedestriansMove(routeIndex);
+
+        // Si está en la fila, es verde y le toca, sale de la fila.
+        if (queueIndex >= 0 && isGreen && IsFirstInQueue())
+        {
+            LeaveQueue();
+            state = State.Walking;
+        }
+
+        switch (state)
+        {
+            case State.Walking:
+                ResumeMovement();
+                MoveTowards(target.position);
+                CheckArrival();
+                break;
+
+            case State.GoingToQueue:
+                ResumeMovement();
+                MoveToQueueSpot();
+                break;
+
+            case State.Waiting:
+                UpdateWaiting();
+                break;
+        }
+    }
+
+    // Se activa al chocar con un StopPoint (collider trigger con tag StopPoint)
+    private void OnTriggerEnter(Collider other)
+    {
+        if (target == null || state != State.Walking)
+            return;
+
+        if (trafficController == null || PedestrianQueue.Instance == null)
+            return;
+
+        int index = PedestrianQueue.Instance.GetStopPointIndex(other.transform);
+
+        // No es un StopPoint o ya se ha comprobado en este recorrido
+        if (index < 0 || checkedStopPoints.Contains(index))
+            return;
+
+        checkedStopPoints.Add(index);
 
         bool isGreen = trafficController.CanPedestriansMove(routeIndex);
+        bool queueEmpty = PedestrianQueue.Instance.GetQueueCount(index) == 0;
 
-        // SEMÁFORO VERDE
-        if (isGreen)
+        // En verde y sin cola: sigue su camino.
+        if (isGreen && queueEmpty)
+            return;
+
+        // En rojo (o con cola delante): se une a la fila.
+        queueIndex = index;
+        Vector3 walkDirection = target.position - transform.position;
+        PedestrianQueue.Instance.Register(this, index, walkDirection);
+
+        state = State.GoingToQueue;
+    }
+
+    private void MoveToQueueSpot()
+    {
+        if (PedestrianQueue.Instance == null || queueIndex < 0)
         {
-            // Si está en una fila, debe esperar su turno.
-            if (registeredInQueue)
-            {
-                if (pedestrianQueue == null)
-                {
-                    currentSpeed = 0f;
-                    return;
-                }
-
-                // Solo sale el primero de la fila.
-                if (!pedestrianQueue.IsFirstInQueue(this, stopPointIndex))
-                {
-                    currentSpeed = 0f;
-                    return;
-                }
-
-                // Iniciar el retraso de salida.
-                if (!releaseDelayStarted)
-                {
-                    releaseDelayStarted = true;
-                    releaseTimer = 0f;
-                }
-
-                releaseTimer += Time.deltaTime;
-
-                // Todavía debe esperar.
-                if (releaseTimer < releaseDelay)
-                {
-                    currentSpeed = 0f;
-                    return;
-                }
-
-                // Ya puede salir de la fila.
-                RemoveFromQueue();
-
-                isWaiting = false;
-                releaseDelayStarted = false;
-                releaseTimer = 0f;
-                currentSpeed = 0f;
-            }
-
-            // Comprobar si llegó al destino.
-            if (Vector3.Distance(transform.position, target.position) <= arrivalDistance)
-            {
-                FinishMovement();
-                return;
-            }
-
-            // Reanudar movimiento.
-            MoveTowards(target.position);
+            state = State.Walking;
             return;
         }
 
-        // SEMÁFORO ROJO
-        releaseDelayStarted = false;
-        releaseTimer = 0f;
-
-        // Si ya llegó a su lugar, permanece quieto.
-        if (isWaiting)
-        {
-            currentSpeed = 0f;
-            transform.position = frozenPosition;
-            return;
-        }
-
-        if (pedestrianQueue == null)
-        {
-            currentSpeed = 0f;
-            return;
-        }
-
-        // Registrarse en la fila.
-        if (!registeredInQueue)
-        {
-            stopPointIndex =
-                pedestrianQueue.FindNearestStopPoint(transform.position);
-
-            if (stopPointIndex < 0)
-            {
-                currentSpeed = 0f;
-                return;
-            }
-
-            pedestrianQueue.Register(this, stopPointIndex);
-            registeredInQueue = true;
-        }
-
-        // Obtener su lugar en la fila.
-        Vector3 waitingPosition =
-            pedestrianQueue.GetWaitingPosition(this, stopPointIndex);
-
-        float distance = Vector3.Distance(
-            transform.position,
-            waitingPosition
+        Vector3 slot = PedestrianQueue.Instance.GetWaitingPosition(
+            this,
+            queueIndex
         );
 
-        // Caminar hasta su lugar.
-        if (distance > arrivalDistance)
+        if (FlatDistance(transform.position, slot) <= arrivalDistance)
         {
-            MoveTowards(waitingPosition);
+            // Ha llegado a su sitio: se congela.
+            frozenPosition = transform.position;
+            state = State.Waiting;
+
+            FreezeMovement();
             return;
         }
 
-        // Llegó: anular velocidad y congelar posición.
-        currentSpeed = 0f;
-        frozenPosition = transform.position;
-        isWaiting = true;
+        MoveTowards(slot);
+    }
+
+    private void UpdateWaiting()
+    {
+        if (PedestrianQueue.Instance == null || queueIndex < 0)
+        {
+            state = State.Walking;
+            return;
+        }
+
+        Vector3 slot = PedestrianQueue.Instance.GetWaitingPosition(
+            this,
+            queueIndex
+        );
+
+        // Si alguien de delante ha salido, la fila avanza y vuelve a moverse.
+        if (FlatDistance(slot, frozenPosition) > arrivalDistance)
+        {
+            state = State.GoingToQueue;
+            ResumeMovement();
+            MoveToQueueSpot();
+            return;
+        }
+
+        FreezeMovement();
+    }
+
+    private bool IsFirstInQueue()
+    {
+        return PedestrianQueue.Instance != null &&
+               PedestrianQueue.Instance.IsFirstInQueue(this, queueIndex);
+    }
+
+    private void LeaveQueue()
+    {
+        if (queueIndex >= 0 && PedestrianQueue.Instance != null)
+            PedestrianQueue.Instance.Unregister(this, queueIndex);
+
+        queueIndex = -1;
+    }
+
+    private static float FlatDistance(Vector3 a, Vector3 b)
+    {
+        a.y = 0f;
+        b.y = 0f;
+
+        return Vector3.Distance(a, b);
     }
 
     private void MoveTowards(Vector3 destination)
@@ -231,33 +265,55 @@ public class ClientMovementE : MonoBehaviour
         transform.position += direction * step;
     }
 
-    private void RemoveFromQueue()
+    private void FreezeMovement()
     {
-        if (!registeredInQueue)
-            return;
+        currentSpeed = 0f;
 
-        if (pedestrianQueue == null)
-            pedestrianQueue = PedestrianQueue.Instance;
+        // Root Motion desactivado mientras espera.
+        SetRootMotion(false);
 
-        if (pedestrianQueue != null)
+        transform.position = frozenPosition;
+
+        if (animator != null)
+            animator.speed = 0f;
+
+        if (rb != null)
         {
-            pedestrianQueue.Unregister(this, stopPointIndex);
+            rb.velocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.constraints = RigidbodyConstraints.FreezeAll;
         }
+    }
 
-        registeredInQueue = false;
-        stopPointIndex = -1;
+    private void ResumeMovement()
+    {
+        SetRootMotion(true);
+
+        if (animator != null)
+            animator.speed = 1f;
+
+        if (rb != null)
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
+    }
+
+    private void CheckArrival()
+    {
+        if (Vector3.Distance(
+            transform.position,
+            target.position
+        ) <= arrivalDistance)
+        {
+            FinishMovement();
+        }
     }
 
     private void FinishMovement()
     {
-        RemoveFromQueue();
+        LeaveQueue();
 
         target = null;
         currentSpeed = 0f;
-        isWaiting = false;
-
-        releaseDelayStarted = false;
-        releaseTimer = 0f;
+        state = State.Walking;
 
         Action callback = onArrived;
         onArrived = null;
@@ -267,7 +323,10 @@ public class ClientMovementE : MonoBehaviour
 
     private void OnDisable()
     {
-        RemoveFromQueue();
+        LeaveQueue();
+
         currentSpeed = 0f;
+        state = State.Walking;
+        checkedStopPoints.Clear();
     }
 }

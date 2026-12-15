@@ -9,6 +9,7 @@ TagManager:
   - Pedestrian
   - Ground
   - AvanzaZone
+  - StopPoint
   layers:
   - Default
   - TransparentFX
@@ -29,7 +30,7 @@ TagManager:
   - light
   - Car
   - PedestrianLight
-  - 
+  - StopPoint
   - 
   - 
   - 

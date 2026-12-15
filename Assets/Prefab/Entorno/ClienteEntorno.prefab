@@ -483,6 +483,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c269876b7498294a8dd07e85b9781b1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2397905868631070270}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c269876b7498294a8dd07e85b9781b1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -7888923210916132491}
   m_SourcePrefab: {fileID: 100100000, guid: 7c269876b7498294a8dd07e85b9781b1, type: 3}
 --- !u!1 &4928392522281066036 stripped
 GameObject:
@@ -517,7 +520,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: ca592fe262f86784faef743ae65ef7fd, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
-  m_ApplyRootMotion: 1
+  m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -547,6 +550,33 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1.2267233, z: 1}
   m_Center: {x: 0, y: 1.1808779, z: 0}
+--- !u!54 &-7888923210916132491
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4928392522281066036}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &5705772998337840270 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7c269876b7498294a8dd07e85b9781b1, type: 3}
