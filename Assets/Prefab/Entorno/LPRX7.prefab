@@ -252,7 +252,7 @@ MonoBehaviour:
   brakeSpeed: 15
   stopBuffer: 2
   carSensor: {fileID: 1289948196902411154}
-  queueStopDistance: 9
+  queueStopDistance: 15
 --- !u!54 &7576941692730262946
 Rigidbody:
   m_ObjectHideFlags: 0

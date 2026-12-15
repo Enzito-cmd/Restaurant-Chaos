@@ -8,30 +8,6 @@ public class CarSensor : MonoBehaviour
 
     public bool CarInside => cars.Count > 0;
 
-    public float GetDistanceToClosestCar(Vector3 position)
-    {
-        float closestDistance = float.MaxValue;
-
-        foreach (Collider car in cars)
-        {
-            if (car == null || !car.enabled ||
-                !car.gameObject.activeInHierarchy)
-                continue;
-
-            float distance = Vector3.Distance(
-                position,
-                car.ClosestPoint(position)
-            );
-
-            if (distance < closestDistance)
-                closestDistance = distance;
-        }
-
-        return closestDistance == float.MaxValue
-            ? -1f
-            : closestDistance;
-    }
-
     private void OnTriggerEnter(Collider other)
     {
         if (IsCar(other))
@@ -42,6 +18,48 @@ public class CarSensor : MonoBehaviour
     {
         if (IsCar(other))
             cars.Remove(other);
+    }
+
+    public float GetDistanceToClosestCar(
+        Vector3 position,
+        Vector3 direction)
+    {
+        float closestDistance = float.MaxValue;
+
+        direction.y = 0f;
+        direction.Normalize();
+
+        foreach (Collider car in cars)
+        {
+            if (car == null ||
+                !car.enabled ||
+                !car.gameObject.activeInHierarchy)
+                continue;
+
+            Vector3 closestPoint = car.ClosestPoint(position);
+            Vector3 offset = closestPoint - position;
+
+            offset.y = 0f;
+
+            float distanceAhead = Vector3.Dot(offset, direction);
+
+            // Ignorar autos que estén detrás o al costado.
+            if (distanceAhead <= 0f)
+                continue;
+
+            float lateralDistance =
+                Vector3.Distance(offset, direction * distanceAhead);
+
+            if (lateralDistance > 1.5f)
+                continue;
+
+            if (distanceAhead < closestDistance)
+                closestDistance = distanceAhead;
+        }
+
+        return closestDistance == float.MaxValue
+            ? -1f
+            : closestDistance;
     }
 
     private void Update()

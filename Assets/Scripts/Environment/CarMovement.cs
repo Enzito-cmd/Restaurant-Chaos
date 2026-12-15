@@ -24,8 +24,8 @@ public class CarMovement : MonoBehaviour
 
     private float currentSpeed;
 
-    // Zonas Avanza en las que está el auto.
-    private HashSet<Collider> avanzaZones = new HashSet<Collider>();
+    private HashSet<Collider> avanzaZones =
+        new HashSet<Collider>();
 
     private void Awake()
     {
@@ -35,16 +35,21 @@ public class CarMovement : MonoBehaviour
             carSensor = GetComponentInChildren<CarSensor>();
     }
 
+    // DETECTAR LAS ZONAS AVANZA
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("AvanzaZone"))
+        {
             avanzaZones.Add(other);
+        }
     }
 
     private void OnTriggerExit(Collider other)
     {
         if (other.CompareTag("AvanzaZone"))
+        {
             avanzaZones.Remove(other);
+        }
     }
 
     private bool IsInsideIntersection()
@@ -88,6 +93,7 @@ public class CarMovement : MonoBehaviour
 
         direction.Normalize();
 
+        // LLEGADA AL DESTINO
         if (Vector3.Distance(transform.position, target.position) <= 1f)
         {
             Action callback = onReachedTarget;
@@ -102,70 +108,86 @@ public class CarMovement : MonoBehaviour
 
         float desiredSpeed = moveSpeed;
 
-        // DETECCIÓN DE ZONA AVANZA
         bool insideIntersection = IsInsideIntersection();
 
         // DETECCIÓN DEL SEMÁFORO
-        if (!insideIntersection &&
-            detector != null &&
-            detector.DetectSignal(
+        if (!insideIntersection && detector != null)
+        {
+            if (detector.DetectSignal(
                 direction,
                 out TrafficLightController.LightState state,
                 out float distance))
-        {
-            if (state != TrafficLightController.LightState.Green)
             {
-                float remainingDistance = Mathf.Max(
-                    0f,
-                    distance - stopBuffer
-                );
+                if (state == TrafficLightController.LightState.Red ||
+                    state == TrafficLightController.LightState.Yellow)
+                {
+                    float remainingDistance = distance - stopBuffer;
 
-                float signalSpeed = Mathf.Sqrt(
-                    2f * brakeSpeed * remainingDistance
-                );
+                    if (remainingDistance <= 0f)
+                    {
+                        desiredSpeed = 0f;
+                    }
+                    else
+                    {
+                        float signalSpeed = Mathf.Sqrt(
+                            2f * brakeSpeed * remainingDistance
+                        );
 
-                desiredSpeed = Mathf.Min(
-                    desiredSpeed,
-                    signalSpeed
-                );
+                        desiredSpeed = Mathf.Min(
+                            desiredSpeed,
+                            signalSpeed
+                        );
+                    }
+                }
             }
         }
 
+
         // DETECCIÓN DE LA FILA
-        if (!insideIntersection &&
-            carSensor != null &&
-            carSensor.CarInside)
+        if (!insideIntersection && carSensor != null)
         {
             float distanceToCar =
-                carSensor.GetDistanceToClosestCar(transform.position);
+                carSensor.GetDistanceToClosestCar(
+                    transform.position,
+                    direction
+                );
 
             if (distanceToCar >= 0f)
             {
-                float remainingDistance = Mathf.Max(
-                    0f,
-                    distanceToCar - queueStopDistance
-                );
+                float remainingDistance =
+                    distanceToCar - queueStopDistance;
 
-                float queueSpeed = Mathf.Sqrt(
-                    2f * brakeSpeed * remainingDistance
-                );
+                if (remainingDistance <= 0f)
+                {
+                    desiredSpeed = 0f;
+                }
+                else
+                {
+                    float queueSpeed = Mathf.Sqrt(
+                        2f * brakeSpeed * remainingDistance
+                    );
 
-                desiredSpeed = Mathf.Min(
-                    desiredSpeed,
-                    queueSpeed
-                );
+                    desiredSpeed = Mathf.Min(
+                        desiredSpeed,
+                        queueSpeed
+                    );
+                }
             }
         }
 
-        // MOVIMIENTO
+
+        // ACELERACIÓN Y FRENADO
         currentSpeed = Mathf.MoveTowards(
             currentSpeed,
             desiredSpeed,
             brakeSpeed * Time.deltaTime
         );
 
-        transform.position += direction * currentSpeed * Time.deltaTime;
+        // MOVIMIENTO
+        transform.position +=
+            direction * currentSpeed * Time.deltaTime;
 
+        // ROTACIÓN
         Quaternion targetRotation =
             Quaternion.LookRotation(direction) *
             Quaternion.Euler(0f, -90f, 0f);
