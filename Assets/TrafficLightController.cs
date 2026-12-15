@@ -6,119 +6,187 @@ public class TrafficLightController : MonoBehaviour
 {
     public enum TrafficPhase
     {
-        Route02,
-        Route13,
-        Pedestrians
+        Group13Green,
+        Group13Yellow,
+        AllRedAfter13,
+        Group24Green,
+        Group24Yellow,
+        AllRedAfter24,
+        PedestriansGreen
     }
 
-    [Header("Traffic Lights")]
-    [SerializeField] private Renderer[] carLights;
-    [SerializeField] private Renderer pedestrianLight;
+    public enum LightState
+    {
+        Red,
+        Yellow,
+        Green
+    }
 
-    [Header("Light Materials")]
+    [Header("Vehiculares 1 y 3")]
+    [SerializeField] private Renderer[] carLights13;
+
+    [Header("Vehiculares 2 y 4")]
+    [SerializeField] private Renderer[] carLights24;
+
+    [Header("Peatonales")]
+    [SerializeField] private Renderer[] pedestrianLights12;
+    [SerializeField] private Renderer[] pedestrianLights34;
+
+    [Header("Materiales")]
     [SerializeField] private Material redMaterial;
+    [SerializeField] private Material yellowMaterial;
     [SerializeField] private Material greenMaterial;
 
-    [Header("Phase Duration")]
+    [Header("Duraciones")]
     [SerializeField] private float carGreenTime = 10f;
-    [SerializeField] private float pedestrianGreenTime = 7f;
+    [SerializeField] private float carYellowTime = 3f;
     [SerializeField] private float allRedTime = 2f;
+    [SerializeField] private float pedestrianGreenTime = 8f;
 
     public TrafficPhase CurrentPhase { get; private set; }
 
-    public bool CanPedestriansMove =>
-        CurrentPhase == TrafficPhase.Pedestrians;
+    private LightState group13State = LightState.Red;
+    private LightState group24State = LightState.Red;
 
-    private bool route02Green;
-    private bool route13Green;
+    private bool pedestriansGreen = false;
 
     private void Start()
     {
+        UpdateAllLights();
         StartCoroutine(TrafficCycle());
     }
 
     public bool CanCarsMove(int routeIndex)
     {
+        if (pedestriansGreen)
+            return false;
+
         if (routeIndex == 0 || routeIndex == 2)
-            return route02Green;
+            return group13State == LightState.Green;
 
         if (routeIndex == 1 || routeIndex == 3)
-            return route13Green;
+            return group24State == LightState.Green;
 
         return false;
+    }
+
+    public bool CanPedestriansMove(int routeIndex)
+    {
+        return pedestriansGreen &&
+               group13State == LightState.Red &&
+               group24State == LightState.Red;
+    }
+
+    public LightState GetCarSignalState(int routeIndex)
+    {
+        if (routeIndex == 0 || routeIndex == 2)
+            return group13State;
+
+        if (routeIndex == 1 || routeIndex == 3)
+            return group24State;
+
+        return LightState.Red;
     }
 
     private IEnumerator TrafficCycle()
     {
         while (true)
         {
-            SetAllRed();
-
-            CurrentPhase = TrafficPhase.Route02;
-            route02Green = true;
-            UpdateCarLights();
-
-            yield return new WaitForSeconds(carGreenTime);
-
-            SetAllRed();
-            yield return new WaitForSeconds(allRedTime);
-
-            CurrentPhase = TrafficPhase.Route13;
-            route13Green = true;
-            UpdateCarLights();
+            // GRUPO 1 Y 3
+            pedestriansGreen = false;
+            group13State = LightState.Green;
+            group24State = LightState.Red;
+            CurrentPhase = TrafficPhase.Group13Green;
+            UpdateAllLights();
 
             yield return new WaitForSeconds(carGreenTime);
 
-            SetAllRed();
+            group13State = LightState.Yellow;
+            CurrentPhase = TrafficPhase.Group13Yellow;
+            UpdateAllLights();
+
+            yield return new WaitForSeconds(carYellowTime);
+
+            // TODOS EN ROJO
+            group13State = LightState.Red;
+            group24State = LightState.Red;
+            CurrentPhase = TrafficPhase.AllRedAfter13;
+            UpdateAllLights();
+
             yield return new WaitForSeconds(allRedTime);
 
-            CurrentPhase = TrafficPhase.Pedestrians;
-            UpdatePedestrianLight();
+            // GRUPO 2 Y 4
+            group24State = LightState.Green;
+            CurrentPhase = TrafficPhase.Group24Green;
+            UpdateAllLights();
+
+            yield return new WaitForSeconds(carGreenTime);
+
+            group24State = LightState.Yellow;
+            CurrentPhase = TrafficPhase.Group24Yellow;
+            UpdateAllLights();
+
+            yield return new WaitForSeconds(carYellowTime);
+
+            // TODOS EN ROJO
+            group13State = LightState.Red;
+            group24State = LightState.Red;
+            CurrentPhase = TrafficPhase.AllRedAfter24;
+            UpdateAllLights();
+
+            yield return new WaitForSeconds(allRedTime);
+
+            // PEATONES
+            pedestriansGreen = true;
+            CurrentPhase = TrafficPhase.PedestriansGreen;
+            UpdateAllLights();
 
             yield return new WaitForSeconds(pedestrianGreenTime);
+
+            pedestriansGreen = false;
+            UpdateAllLights();
+
+            yield return new WaitForSeconds(allRedTime);
         }
     }
 
-    private void SetAllRed()
+    private void UpdateAllLights()
     {
-        route02Green = false;
-        route13Green = false;
+        UpdateLightGroup(carLights13, group13State);
+        UpdateLightGroup(carLights24, group24State);
 
-        UpdateCarLights();
-        UpdatePedestrianLight();
+        LightState pedestrianState =
+            pedestriansGreen &&
+            group13State == LightState.Red &&
+            group24State == LightState.Red
+            ? LightState.Green
+            : LightState.Red;
+
+        UpdateLightGroup(pedestrianLights12, pedestrianState);
+        UpdateLightGroup(pedestrianLights34, pedestrianState);
     }
 
-    private void UpdateCarLights()
+    private void UpdateLightGroup(
+        Renderer[] lights,
+        LightState state)
     {
-        if (carLights == null)
+        if (lights == null)
             return;
 
-        for (int i = 0; i < carLights.Length; i++)
+        Material material = redMaterial;
+
+        if (state == LightState.Green)
+            material = greenMaterial;
+        else if (state == LightState.Yellow)
+            material = yellowMaterial;
+
+        if (material == null)
+            return;
+
+        foreach (Renderer light in lights)
         {
-            if (carLights[i] == null)
-                continue;
-
-            bool green = false;
-
-            if (i == 0 || i == 2)
-                green = route02Green;
-
-            if (i == 1 || i == 3)
-                green = route13Green;
-
-            carLights[i].material = green
-                ? greenMaterial
-                : redMaterial;
+            if (light != null)
+                light.material = material;
         }
-    }
-
-    private void UpdatePedestrianLight()
-    {
-        if (pedestrianLight == null)
-            return;
-
-        pedestrianLight.material = CanPedestriansMove
-            ? greenMaterial
-            : redMaterial;
     }
 }

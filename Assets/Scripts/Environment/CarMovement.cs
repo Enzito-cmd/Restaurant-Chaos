@@ -1,6 +1,7 @@
 
-using UnityEngine;
 using System;
+using UnityEngine;
+using System.Collections.Generic;
 
 public class CarMovement : MonoBehaviour
 {
@@ -8,53 +9,65 @@ public class CarMovement : MonoBehaviour
     [SerializeField] private float moveSpeed = 8f;
     [SerializeField] private float rotationSpeed = 5f;
 
-    [Header("Arrival")]
-    [SerializeField] private float arrivalDistance = 1f;
-
-    [Header("Traffic")]
-    [SerializeField] private float detectionDistance = 8f;
+    [Header("Traffic Detection")]
     [SerializeField] private float brakeSpeed = 25f;
+    [SerializeField] private float stopBuffer = 2f;
 
-    [Header("Pedestrian Detection")]
-    [SerializeField] private float visionDistance = 20f;
-    [SerializeField] private float visionRadius = 2.5f;
-    [SerializeField] private LayerMask pedestrianLayer;
-
-    [Header("Sensor")]
-    [SerializeField] private CarSensor frontSensor;
-
-
-    private bool pedestrianDetected;
+    [Header("Queue")]
+    [SerializeField] private CarSensor carSensor;
+    [SerializeField] private float queueStopDistance = 2.5f;
 
     private Transform target;
     private Action onReachedTarget;
 
+    private TrafficLightDetector detector;
+
     private float currentSpeed;
 
-    [Header("Traffic Lights")]
-    private TrafficLightController trafficController;
-    private Transform stopPoint;
-    private int routeIndex;
-    private bool passedStopPoint;
+    // Zonas Avanza en las que está el auto.
+    private HashSet<Collider> avanzaZones = new HashSet<Collider>();
+
+    private void Awake()
+    {
+        detector = GetComponent<TrafficLightDetector>();
+
+        if (carSensor == null)
+            carSensor = GetComponentInChildren<CarSensor>();
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("AvanzaZone"))
+            avanzaZones.Add(other);
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("AvanzaZone"))
+            avanzaZones.Remove(other);
+    }
+
+    private bool IsInsideIntersection()
+    {
+        avanzaZones.RemoveWhere(zone =>
+            zone == null ||
+            !zone.enabled ||
+            !zone.gameObject.activeInHierarchy
+        );
+
+        return avanzaZones.Count > 0;
+    }
 
     public void SetTarget(
-    Transform newTarget,
-    Action reachedTargetCallback,
-    TrafficLightController controller,
-    int newRouteIndex,
-    Transform newStopPoint)
+        Transform newTarget,
+        Action callback,
+        TrafficLightController controller,
+        int newRouteIndex,
+        Transform newStopPoint)
     {
         target = newTarget;
-        onReachedTarget = reachedTargetCallback;
-
-        trafficController = controller;
-        routeIndex = newRouteIndex;
-        stopPoint = newStopPoint;
-
-        passedStopPoint = false;
-
-        currentSpeed = moveSpeed;
-        pedestrianDetected = false;
+        onReachedTarget = callback;
+        currentSpeed = 0f;
     }
 
     private void Update()
@@ -62,162 +75,116 @@ public class CarMovement : MonoBehaviour
         MoveTowardsTarget();
     }
 
-    private void DetectPedestrian(Vector3 direction)
-    {
-        pedestrianDetected = false;
-
-        float dynamicDistance = Mathf.Max(
-            visionDistance,
-            currentSpeed * 0.7f
-        );
-
-        Vector3 origin =
-            transform.position + Vector3.up * 0.5f;
-
-        if (Physics.SphereCast(
-            origin,
-            visionRadius,
-            direction,
-            out RaycastHit hit,
-            dynamicDistance,
-            pedestrianLayer))
-        {
-            ClientMovementE client =
-                hit.collider.GetComponentInParent<ClientMovementE>();
-
-            if (client != null)
-            {
-                pedestrianDetected = true;
-            }
-        }
-    }
-
-
     private void MoveTowardsTarget()
     {
         if (target == null)
             return;
 
-        if (Vector3.Distance(transform.position, target.position) <= arrivalDistance)
+        Vector3 direction = target.position - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        direction.Normalize();
+
+        if (Vector3.Distance(transform.position, target.position) <= 1f)
         {
             Action callback = onReachedTarget;
 
             target = null;
             onReachedTarget = null;
+            currentSpeed = 0f;
 
             callback?.Invoke();
             return;
         }
 
-        bool green = trafficController != null &&
-                     trafficController.CanCarsMove(routeIndex);
+        float desiredSpeed = moveSpeed;
 
-        float stopDistance = stopPoint != null
-            ? Vector3.Distance(transform.position, stopPoint.position)
-            : 0f;
+        // DETECCIÓN DE ZONA AVANZA
+        bool insideIntersection = IsInsideIntersection();
 
-        if (!passedStopPoint && green)
+        // DETECCIÓN DEL SEMÁFORO
+        if (!insideIntersection &&
+            detector != null &&
+            detector.DetectSignal(
+                direction,
+                out TrafficLightController.LightState state,
+                out float distance))
         {
-            if (stopPoint == null || stopDistance <= arrivalDistance)
-                passedStopPoint = true;
-        }
-
-        bool redLight = !green && !passedStopPoint;
-
-        // Si está en rojo, su destino temporal es la línea de detención.
-        Transform destination = redLight && stopPoint != null
-            ? stopPoint
-            : target;
-
-        Vector3 direction = destination.position - transform.position;
-        direction.y = 0f;
-
-        float distance = direction.magnitude;
-
-        if (distance > 0f)
-            direction.Normalize();
-
-        DetectPedestrian(direction);
-
-        bool carAhead = IsCarAhead(direction);
-
-        bool emergencyStop =
-            frontSensor != null &&
-            frontSensor.PedestrianInside;
-
-        bool waitingAtStopPoint =
-            redLight &&
-            (stopPoint == null || stopDistance <= arrivalDistance);
-
-        bool shouldBrake =
-            pedestrianDetected ||
-            emergencyStop ||
-            carAhead ||
-            waitingAtStopPoint;
-
-        if (shouldBrake)
-        {
-            currentSpeed = Mathf.MoveTowards(
-                currentSpeed,
-                0f,
-                brakeSpeed * Time.deltaTime
-            );
-        }
-        else
-        {
-            currentSpeed = Mathf.MoveTowards(
-                currentSpeed,
-                moveSpeed,
-                brakeSpeed * Time.deltaTime
-            );
-        }
-
-        transform.position +=
-            direction * currentSpeed * Time.deltaTime;
-
-        if (direction != Vector3.zero)
-        {
-            Quaternion targetRotation =
-                Quaternion.LookRotation(direction) *
-                Quaternion.Euler(0f, -90f, 0f);
-
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
-                targetRotation,
-                rotationSpeed * Time.deltaTime
-            );
-        }
-    }
-
-
-    private bool IsCarAhead(Vector3 direction)
-    {
-        RaycastHit hit;
-
-        Vector3 origin =
-            transform.position + Vector3.up * 0.5f;
-
-        if (Physics.Raycast(
-            origin,
-            direction,
-            out hit,
-            detectionDistance))
-        {
-            CarMovement otherCar =
-                hit.collider.GetComponentInParent<CarMovement>();
-
-            if (otherCar != null && otherCar != this)
+            if (state != TrafficLightController.LightState.Green)
             {
-                return true;
+                float remainingDistance = Mathf.Max(
+                    0f,
+                    distance - stopBuffer
+                );
+
+                float signalSpeed = Mathf.Sqrt(
+                    2f * brakeSpeed * remainingDistance
+                );
+
+                desiredSpeed = Mathf.Min(
+                    desiredSpeed,
+                    signalSpeed
+                );
             }
         }
 
-        return false;
+        // DETECCIÓN DE LA FILA
+        if (!insideIntersection &&
+            carSensor != null &&
+            carSensor.CarInside)
+        {
+            float distanceToCar =
+                carSensor.GetDistanceToClosestCar(transform.position);
+
+            if (distanceToCar >= 0f)
+            {
+                float remainingDistance = Mathf.Max(
+                    0f,
+                    distanceToCar - queueStopDistance
+                );
+
+                float queueSpeed = Mathf.Sqrt(
+                    2f * brakeSpeed * remainingDistance
+                );
+
+                desiredSpeed = Mathf.Min(
+                    desiredSpeed,
+                    queueSpeed
+                );
+            }
+        }
+
+        // MOVIMIENTO
+        currentSpeed = Mathf.MoveTowards(
+            currentSpeed,
+            desiredSpeed,
+            brakeSpeed * Time.deltaTime
+        );
+
+        transform.position += direction * currentSpeed * Time.deltaTime;
+
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction) *
+            Quaternion.Euler(0f, -90f, 0f);
+
+        transform.rotation = Quaternion.Slerp(
+            transform.rotation,
+            targetRotation,
+            rotationSpeed * Time.deltaTime
+        );
     }
 
     public void SetSpeed(float speed)
     {
         moveSpeed = speed;
-        currentSpeed = speed;
+        currentSpeed = 0f;
+    }
+
+    private void OnDisable()
+    {
+        avanzaZones.Clear();
     }
 }

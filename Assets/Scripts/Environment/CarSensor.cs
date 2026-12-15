@@ -1,55 +1,68 @@
+
 using UnityEngine;
+using System.Collections.Generic;
 
 public class CarSensor : MonoBehaviour
 {
-    public bool PedestrianInside { get; private set; }
+    private HashSet<Collider> cars = new HashSet<Collider>();
 
-    private int pedestriansCount = 0;
+    public bool CarInside => cars.Count > 0;
+
+    public float GetDistanceToClosestCar(Vector3 position)
+    {
+        float closestDistance = float.MaxValue;
+
+        foreach (Collider car in cars)
+        {
+            if (car == null || !car.enabled ||
+                !car.gameObject.activeInHierarchy)
+                continue;
+
+            float distance = Vector3.Distance(
+                position,
+                car.ClosestPoint(position)
+            );
+
+            if (distance < closestDistance)
+                closestDistance = distance;
+        }
+
+        return closestDistance == float.MaxValue
+            ? -1f
+            : closestDistance;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (IsPedestrian(other))
-        {
-            pedestriansCount++;
-            PedestrianInside = true;
-        }
+        if (IsCar(other))
+            cars.Add(other);
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (IsPedestrian(other))
-        {
-            pedestriansCount--;
-
-            if (pedestriansCount <= 0)
-            {
-                pedestriansCount = 0;
-                PedestrianInside = false;
-            }
-        }
+        if (IsCar(other))
+            cars.Remove(other);
     }
 
-    private bool IsPedestrian(Collider other)
+    private void Update()
     {
-        // Detectar por Layer
-        if (other.gameObject.layer == LayerMask.NameToLayer("Pedestrian"))
-        {
-            return true;
-        }
+        cars.RemoveWhere(car =>
+            car == null ||
+            !car.enabled ||
+            !car.gameObject.activeInHierarchy
+        );
+    }
 
-        // Detectar por Tag
-        if (other.CompareTag("Pedestrian"))
-        {
-            return true;
-        }
+    private void OnDisable()
+    {
+        cars.Clear();
+    }
 
-        // Detectar por el script
-        if (other.GetComponentInParent<ClientMovementE>() != null)
-        {
-            return true;
-        }
+    private bool IsCar(Collider other)
+    {
+        CarMovement car =
+            other.GetComponentInParent<CarMovement>();
 
-        return false;
+        return car != null && car.transform != transform.root;
     }
 }
-

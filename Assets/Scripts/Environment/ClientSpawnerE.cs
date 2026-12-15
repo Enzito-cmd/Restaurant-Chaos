@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,15 +21,17 @@ public class ClientSpawnerE : MonoBehaviour
     [Header("Pool")]
     [SerializeField] private int poolSize = 20;
 
-    private List<GameObject> clientPool = new List<GameObject>();
+    [Header("Spawn Clearance")]
+    [SerializeField] private float spawnCheckRadius = 0.8f;
 
     [Header("Traffic Lights")]
     [SerializeField] private TrafficLightController trafficController;
 
+    private List<GameObject> clientPool = new List<GameObject>();
+
     private void Start()
     {
         CreatePool();
-
         StartCoroutine(SpawnClientsCoroutine());
     }
 
@@ -58,59 +61,108 @@ public class ClientSpawnerE : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(spawnInterval);
-
             SpawnClient();
         }
     }
 
     private void SpawnClient()
     {
-        if (spawnPoints == null || spawnPoints.Length == 0)
+        if (spawnPoints == null ||
+            endPoints == null ||
+            spawnPoints.Length == 0 ||
+            endPoints.Length < spawnPoints.Length)
             return;
 
-        if (endPoints == null || endPoints.Length != spawnPoints.Length)
-            return;
-
-        GameObject client = null;
-
-        for (int i = 0; i < clientPool.Count; i++)
-        {
-            if (!clientPool[i].activeInHierarchy)
-            {
-                client = clientPool[i];
-                break;
-            }
-        }
+        GameObject client = GetClientFromPool();
 
         if (client == null)
             return;
 
-        int spawnIndex = Random.Range(0, spawnPoints.Length);
+        int startIndex = Random.Range(0, spawnPoints.Length);
 
-        Transform spawnPoint = spawnPoints[spawnIndex];
-        Transform endPoint = endPoints[spawnIndex];
-
-        if (spawnPoint == null || endPoint == null)
-            return;
-
-        client.transform.position = spawnPoint.position;
-        client.transform.rotation = spawnPoint.rotation;
-        ClientMovementE movement =
-            client.GetComponent<ClientMovementE>();
-
-        movement.SetTrafficController(trafficController);
-
-        if (movement == null)
-            return;
-
-        movement.SetSpeed(clientSpeed);
-
-        movement.SetTarget(endPoint, () =>
+        // Probar todos los puntos desde uno aleatorio.
+        for (int attempt = 0; attempt < spawnPoints.Length; attempt++)
         {
-            client.SetActive(false);
-        });
+            int index = (startIndex + attempt) % spawnPoints.Length;
 
-        client.SetActive(true);
+            Transform spawnPoint = spawnPoints[index];
+            Transform endPoint = endPoints[index];
+
+            if (spawnPoint == null || endPoint == null)
+                continue;
+
+            if (IsSpawnBlocked(spawnPoint.position))
+                continue;
+
+            ClientMovementE movement =
+                client.GetComponent<ClientMovementE>();
+
+            if (movement == null)
+                return;
+
+            client.transform.position = spawnPoint.position;
+            client.transform.rotation = spawnPoint.rotation;
+
+            movement.SetTrafficController(trafficController);
+            movement.SetSpeed(clientSpeed);
+
+            movement.SetTarget(
+                endPoint,
+                () => ReturnClientToPool(client),
+                index
+            );
+
+            client.SetActive(true);
+            return;
+        }
+    }
+
+    private bool IsSpawnBlocked(Vector3 position)
+    {
+        Collider[] hits = Physics.OverlapSphere(
+            position,
+            spawnCheckRadius
+        );
+
+        foreach (Collider hit in hits)
+        {
+            ClientMovementE other =
+                hit.GetComponentInParent<ClientMovementE>();
+
+            if (other != null && other.gameObject.activeInHierarchy)
+                return true;
+        }
+
+        return false;
+    }
+
+    private GameObject GetClientFromPool()
+    {
+        for (int i = 0; i < clientPool.Count; i++)
+        {
+            if (!clientPool[i].activeInHierarchy)
+                return clientPool[i];
+        }
+
+        return null;
+    }
+
+    private void ReturnClientToPool(GameObject client)
+    {
+        client.SetActive(false);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (spawnPoints == null)
+            return;
+
+        Gizmos.color = Color.cyan;
+
+        foreach (Transform point in spawnPoints)
+        {
+            if (point != null)
+                Gizmos.DrawWireSphere(point.position, spawnCheckRadius);
+        }
     }
 }
-
