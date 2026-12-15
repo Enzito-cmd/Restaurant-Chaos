@@ -13,4 +13,8 @@ public class TrafficLightSignal : MonoBehaviour
 
         return trafficController.GetCarSignalState(routeIndex);
     }
+    public int GetRouteIndex()
+    {
+        return routeIndex;
+    }
 }

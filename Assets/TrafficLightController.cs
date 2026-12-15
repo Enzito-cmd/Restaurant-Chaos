@@ -152,53 +152,21 @@ public class TrafficLightController : MonoBehaviour
 
     private void UpdateAllLights()
     {
+        // Semáforos vehiculares
         UpdateLightGroup(carLights13, group13State);
         UpdateLightGroup(carLights24, group24State);
 
-        LightState pedestrianState = //Esto no lo use porque es lo que no funca, porque lo usa en las luces verticales como las horizontales
+        // Semáforos peatonales
+        LightState pedestrianState =
             pedestriansGreen &&
             group13State == LightState.Red &&
             group24State == LightState.Red
             ? LightState.Green
             : LightState.Red;
 
-
-        LightState state0 = LightState.Red;
-        LightState state1 = LightState.Green;
-
-        switch (group13State)
-        {
-            case LightState.Green:
-                state1 = LightState.Green;
-                break;
-
-            case LightState.Red:
-                state1 = LightState.Red;
-                break;
-
-            case LightState.Yellow:
-                state1 = LightState.Red;
-                break;
-        }
-
-        switch (group24State)
-        {
-            case LightState.Green:
-                state0 = LightState.Green;
-                break;
-
-            case LightState.Red:
-                state0 = LightState.Red;
-                break;
-
-            case LightState.Yellow:
-                state0 = LightState.Red;
-                break;
-        }
-        UpdateLightGroup(pedestrianLights12, state0); //Originalmente en vez de usar state usaba la variable local "pedestrianState", tanto en esta línea como la de abajo
-        UpdateLightGroup(pedestrianLights34, state1);
-    
-}
+        UpdateLightGroup(pedestrianLights12, pedestrianState);
+        UpdateLightGroup(pedestrianLights34, pedestrianState);
+    }
 
 
     private void UpdateLightGroup(

@@ -7,26 +7,28 @@ public class ClientMovementE : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private float speed = 2f;
     [SerializeField] private float acceleration = 5f;
+    [SerializeField] private float arrivalDistance = 0.2f;
 
     private Transform target;
     private Action onArrived;
+
     private TrafficLightController trafficController;
+    private PedestrianQueue pedestrianQueue;
 
     private int routeIndex;
+    private int stopPointIndex = -1;
+
     private float currentSpeed;
+    private bool registeredInQueue;
+
+    private bool isWaiting;
+    private Vector3 frozenPosition;
+
+    private Rigidbody rb;
 
     public void SetSpeed(float newSpeed)
     {
         speed = newSpeed;
-        currentSpeed = 0f;
-    }
-
-    public void SetTarget(Transform newTarget, Action callback, int newRouteIndex)
-    {
-        target = newTarget;
-        onArrived = callback;
-        routeIndex = newRouteIndex;
-        currentSpeed = 0f;
     }
 
     public void SetTrafficController(TrafficLightController controller)
@@ -34,41 +36,128 @@ public class ClientMovementE : MonoBehaviour
         trafficController = controller;
     }
 
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+
+        if (rb != null)
+        {
+            // El movimiento lo controla este script.
+            rb.isKinematic = true;
+
+            // Evitar rotaciones.
+            rb.constraints |= RigidbodyConstraints.FreezeRotation;
+        }
+    }
+
+    public void SetTarget(
+        Transform newTarget,
+        Action callback,
+        int newRouteIndex)
+    {
+        RemoveFromQueue();
+
+        target = newTarget;
+        onArrived = callback;
+        routeIndex = newRouteIndex;
+
+        currentSpeed = 0f;
+        stopPointIndex = -1;
+        registeredInQueue = false;
+        isWaiting = false;
+
+        pedestrianQueue = PedestrianQueue.Instance;
+    }
+
     private void Update()
     {
-        if (target == null)
+        if (target == null || trafficController == null)
             return;
 
-        // Sin controlador, nunca avanzar.
-        if (trafficController == null)
+        if (pedestrianQueue == null)
+            pedestrianQueue = PedestrianQueue.Instance;
+
+        bool isGreen = trafficController.CanPedestriansMove(routeIndex);
+
+        // SEMÁFORO VERDE
+        if (isGreen)
         {
-            currentSpeed = 0f;
+            isWaiting = false;
+
+            RemoveFromQueue();
+
+            if (Vector3.Distance(transform.position, target.position) <= arrivalDistance)
+            {
+                FinishMovement();
+                return;
+            }
+
+            MoveTowards(target.position);
             return;
         }
 
-        // Con rojo, detenerse.
-        if (!trafficController.CanPedestriansMove(routeIndex))
+        // SEMÁFORO ROJO
+        if (pedestrianQueue == null)
         {
-            currentSpeed = 0f;
+            Stop();
             return;
         }
 
-        if (Vector3.Distance(transform.position, target.position) < 0.2f)
+        // REGISTRARSE EN LA FILA
+        if (!registeredInQueue)
         {
-            target = null;
-            currentSpeed = 0f;
+            stopPointIndex =
+                pedestrianQueue.FindNearestStopPoint(transform.position);
 
-            Action callback = onArrived;
-            onArrived = null;
-            callback?.Invoke();
+            if (stopPointIndex < 0)
+            {
+                Stop();
+                return;
+            }
+
+            pedestrianQueue.Register(this, stopPointIndex);
+            registeredInQueue = true;
+        }
+
+        // POSICIÓN ASIGNADA EN LA FILA
+        Vector3 waitingPosition =
+            pedestrianQueue.GetWaitingPosition(this, stopPointIndex);
+
+        // SI YA ESTÁ ESPERANDO, NO SE MUEVE
+        if (isWaiting)
+        {
+            Stop();
+            transform.position = frozenPosition;
             return;
         }
 
-        Vector3 direction = target.position - transform.position;
+        // TODAVÍA NO LLEGÓ A SU POSICIÓN
+        if (Vector3.Distance(transform.position, waitingPosition) > arrivalDistance)
+        {
+            MoveTowards(waitingPosition);
+            return;
+        }
+
+        // LLEGÓ: CONGELAR POSICIÓN
+        frozenPosition = transform.position;
+        isWaiting = true;
+
+        Stop();
+        transform.position = frozenPosition;
+    }
+
+    private void MoveTowards(Vector3 destination)
+    {
+        Vector3 direction = destination - transform.position;
         direction.y = 0f;
 
-        if (direction.sqrMagnitude < 0.001f)
+        float distance = direction.magnitude;
+
+        if (distance <= arrivalDistance)
+        {
+            Stop();
             return;
+        }
 
         direction.Normalize();
 
@@ -78,7 +167,53 @@ public class ClientMovementE : MonoBehaviour
             acceleration * Time.deltaTime
         );
 
-        transform.position += direction * currentSpeed * Time.deltaTime;
-        transform.forward = direction;
+        float step = Mathf.Min(
+            currentSpeed * Time.deltaTime,
+            distance
+        );
+
+        transform.position += direction * step;
+    }
+
+    private void Stop()
+    {
+        currentSpeed = 0f;
+    }
+
+    private void RemoveFromQueue()
+    {
+        if (!registeredInQueue)
+            return;
+
+        if (pedestrianQueue == null)
+            pedestrianQueue = PedestrianQueue.Instance;
+
+        if (pedestrianQueue != null)
+        {
+            pedestrianQueue.Unregister(this, stopPointIndex);
+        }
+
+        registeredInQueue = false;
+        stopPointIndex = -1;
+    }
+
+    private void FinishMovement()
+    {
+        RemoveFromQueue();
+
+        target = null;
+        Stop();
+
+        isWaiting = false;
+
+        Action callback = onArrived;
+        onArrived = null;
+
+        callback?.Invoke();
+    }
+
+    private void OnDisable()
+    {
+        RemoveFromQueue();
     }
 }

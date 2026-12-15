@@ -7158,7 +7158,8 @@ GameObject:
   - component: {fileID: 80829918}
   - component: {fileID: 80829920}
   - component: {fileID: 80829919}
-  m_Layer: 0
+  - component: {fileID: 80829921}
+  m_Layer: 18
   m_Name: Peaton luz 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7237,6 +7238,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 80829917}
   m_Mesh: {fileID: -7365468534954722029, guid: b6eae58a7f7847f42846f22f2541de01, type: 3}
+--- !u!65 &80829921
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80829917}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0035764037, y: 0.0060446225, z: 0.026970208}
+  m_Center: {x: 0.000030015328, y: -0.000083037135, z: -0.006127897}
 --- !u!1 &82981849
 GameObject:
   m_ObjectHideFlags: 0
@@ -11243,7 +11265,8 @@ GameObject:
   - component: {fileID: 136580348}
   - component: {fileID: 136580350}
   - component: {fileID: 136580349}
-  m_Layer: 0
+  - component: {fileID: 136580351}
+  m_Layer: 18
   m_Name: Peaton luz 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11322,6 +11345,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 136580347}
   m_Mesh: {fileID: -7365468534954722029, guid: b6eae58a7f7847f42846f22f2541de01, type: 3}
+--- !u!65 &136580351
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 136580347}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0034640639, y: 0.006890425, z: 0.03159846}
+  m_Center: {x: -0.000026099362, y: -0.00031435955, z: -0.008442027}
 --- !u!1 &136620667
 GameObject:
   m_ObjectHideFlags: 0
@@ -19624,7 +19668,7 @@ Transform:
   m_GameObject: {fileID: 228691450}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.714076, z: -0, w: 0.7000683}
-  m_LocalPosition: {x: 18.384275, y: 0.28143454, z: 191.75887}
+  m_LocalPosition: {x: 24.11, y: 0.28143454, z: 192.79}
   m_LocalScale: {x: 0.51386017, y: 0.51386005, z: 0.51386017}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -21888,7 +21932,8 @@ GameObject:
   - component: {fileID: 244744491}
   - component: {fileID: 244744490}
   - component: {fileID: 244744489}
-  m_Layer: 0
+  - component: {fileID: 244744492}
+  m_Layer: 18
   m_Name: Peaton luz 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -21967,6 +22012,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 629847305}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &244744492
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244744488}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0037831252, y: 0.006787705, z: 0.027742874}
+  m_Center: {x: 0.00013346653, y: 0.000047742837, z: -0.0065142424}
 --- !u!1 &244748782
 GameObject:
   m_ObjectHideFlags: 0
@@ -25744,7 +25810,8 @@ GameObject:
   - component: {fileID: 301526297}
   - component: {fileID: 301526296}
   - component: {fileID: 301526295}
-  m_Layer: 0
+  - component: {fileID: 301526298}
+  m_Layer: 18
   m_Name: Peaton luz 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -25823,6 +25890,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1894090735}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &301526298
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 301526294}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0041113617, y: 0.007452759, z: 0.028404964}
+  m_Center: {x: 0.00029755477, y: -0.00010453869, z: -0.006845262}
 --- !u!1 &303392793
 GameObject:
   m_ObjectHideFlags: 0
@@ -32901,6 +32989,121 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 385469744}
   m_Mesh: {fileID: -5052397404256833082, guid: eacf3a4bd90724d4d87e409c954dfd91, type: 3}
+--- !u!1 &385686075
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 385686076}
+  - component: {fileID: 385686077}
+  m_Layer: 0
+  m_Name: 'PedestrianQueue '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &385686076
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385686075}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1171727851}
+  - {fileID: 975936362}
+  - {fileID: 1620157409}
+  - {fileID: 885843622}
+  m_Father: {fileID: 1246633406}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &385686077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385686075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 517d88cc2c03aca4ab2780bbacc3ff16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  stopPoints:
+  - point: {fileID: 1171727851}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 975936362}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  - point: {fileID: 0}
+    queueDirection: {x: 0, y: 0, z: 0}
+    pedestrians: []
+    nextReleaseTime: 0
+  distanceBetweenPedestrians: 1.2
+  delayBetweenPedestrians: 1.5
 --- !u!1 &390792704
 GameObject:
   m_ObjectHideFlags: 0
@@ -58903,7 +59106,8 @@ GameObject:
   - component: {fileID: 660253827}
   - component: {fileID: 660253826}
   - component: {fileID: 660253825}
-  m_Layer: 0
+  - component: {fileID: 660253828}
+  m_Layer: 18
   m_Name: Peaton luz 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -58982,6 +59186,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 816821656}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 181.716}
+--- !u!65 &660253828
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 660253824}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0038028015, y: 0.006652353, z: 0.02668342}
+  m_Center: {x: 0.00014333591, y: -0.00010239286, z: -0.005984505}
 --- !u!1 &662124040
 GameObject:
   m_ObjectHideFlags: 0
@@ -82355,6 +82580,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 885255856}
   m_Mesh: {fileID: 8049951347845297979, guid: b6eae58a7f7847f42846f22f2541de01, type: 3}
+--- !u!1 &885843621
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 885843622}
+  m_Layer: 0
+  m_Name: q2 (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &885843622
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 885843621}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 28.29, y: 0, z: 45.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 385686076}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &886635665
 GameObject:
   m_ObjectHideFlags: 0
@@ -102148,6 +102404,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2117947619}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &975936361
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 975936362}
+  m_Layer: 0
+  m_Name: q2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &975936362
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 975936361}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 21.64, y: 0, z: 56.31}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 385686076}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &976785417
 GameObject:
   m_ObjectHideFlags: 0
@@ -106458,7 +106745,8 @@ GameObject:
   - component: {fileID: 1020011858}
   - component: {fileID: 1020011857}
   - component: {fileID: 1020011856}
-  m_Layer: 0
+  - component: {fileID: 1020011859}
+  m_Layer: 18
   m_Name: Peaton luz 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -106537,6 +106825,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1148923264}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1020011859
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1020011855}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.003791228, y: 0.0066283494, z: 0.026965827}
+  m_Center: {x: 0.00013745595, y: -0.00031958995, z: -0.0061257044}
 --- !u!1 &1020078083
 GameObject:
   m_ObjectHideFlags: 0
@@ -116624,7 +116933,8 @@ GameObject:
   - component: {fileID: 1115603021}
   - component: {fileID: 1115603020}
   - component: {fileID: 1115603019}
-  m_Layer: 0
+  - component: {fileID: 1115603022}
+  m_Layer: 18
   m_Name: Peaton luz 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -116703,6 +117013,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 261700660}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 181.716}
+--- !u!65 &1115603022
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1115603018}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0033375577, y: 0.006507693, z: 0.02588141}
+  m_Center: {x: -0.0000892915, y: -0.00004455192, z: -0.0055835047}
 --- !u!1 &1116063346
 GameObject:
   m_ObjectHideFlags: 0
@@ -120332,7 +120663,8 @@ GameObject:
   - component: {fileID: 1156434877}
   - component: {fileID: 1156434876}
   - component: {fileID: 1156434875}
-  m_Layer: 0
+  - component: {fileID: 1156434878}
+  m_Layer: 18
   m_Name: Peaton luz 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -120411,6 +120743,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2052541838}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 181.716}
+--- !u!65 &1156434878
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156434874}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.004311742, y: 0.0065473514, z: 0.029463425}
+  m_Center: {x: 0.0003978363, y: -0.00035066708, z: -0.0073745158}
 --- !u!1 &1156888270
 GameObject:
   m_ObjectHideFlags: 0
@@ -121524,6 +121877,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1170644430}
   m_Mesh: {fileID: -5646128114681269635, guid: 27d4c8b2e0cf3014880f860d0b8cfd47, type: 3}
+--- !u!1 &1171727850
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1171727851}
+  m_Layer: 0
+  m_Name: q1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1171727851
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1171727850}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 22.7, y: 0, z: 66.89}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 385686076}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &1171928348
 GameObject:
   m_ObjectHideFlags: 0
@@ -127695,6 +128079,7 @@ Transform:
   - {fileID: 255377003}
   - {fileID: 945322086}
   - {fileID: 1582377589}
+  - {fileID: 385686076}
   m_Father: {fileID: 827832552}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1246633407
@@ -141746,7 +142131,8 @@ GameObject:
   - component: {fileID: 1393116227}
   - component: {fileID: 1393116229}
   - component: {fileID: 1393116228}
-  m_Layer: 0
+  - component: {fileID: 1393116230}
+  m_Layer: 18
   m_Name: Peaton luz 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -141825,6 +142211,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1393116226}
   m_Mesh: {fileID: -7365468534954722029, guid: b6eae58a7f7847f42846f22f2541de01, type: 3}
+--- !u!65 &1393116230
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1393116226}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0046368833, y: 0.0070259995, z: 0.029224986}
+  m_Center: {x: 0.00056046504, y: -0.000062823776, z: -0.007255306}
 --- !u!1 &1394068774
 GameObject:
   m_ObjectHideFlags: 0
@@ -142320,7 +142727,8 @@ GameObject:
   - component: {fileID: 1404133475}
   - component: {fileID: 1404133474}
   - component: {fileID: 1404133473}
-  m_Layer: 0
+  - component: {fileID: 1404133476}
+  m_Layer: 18
   m_Name: Peaton luz 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -142399,6 +142807,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1585575701}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 181.716}
+--- !u!65 &1404133476
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404133472}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0039799693, y: 0.006334463, z: 0.028703375}
+  m_Center: {x: 0.0002318242, y: -0.000016241827, z: -0.0069944835}
 --- !u!1 &1404588243
 GameObject:
   m_ObjectHideFlags: 0
@@ -153356,7 +153785,8 @@ GameObject:
   - component: {fileID: 1530669055}
   - component: {fileID: 1530669054}
   - component: {fileID: 1530669053}
-  m_Layer: 0
+  - component: {fileID: 1530669056}
+  m_Layer: 18
   m_Name: Peaton luz 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -153435,6 +153865,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 228691451}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 181.716}
+--- !u!65 &1530669056
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1530669052}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.10501772, y: 0.07927145, z: 0.026923897}
+  m_Center: {x: -0.050585065, y: 0.034859803, z: -0.0061047487}
 --- !u!1 &1535225357
 GameObject:
   m_ObjectHideFlags: 0
@@ -154692,7 +155143,8 @@ GameObject:
   - component: {fileID: 1546040900}
   - component: {fileID: 1546040899}
   - component: {fileID: 1546040898}
-  m_Layer: 0
+  - component: {fileID: 1546040901}
+  m_Layer: 18
   m_Name: Peaton luz 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -154771,6 +155223,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 335361300}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1546040901
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1546040897}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0046913135, y: 0.007367351, z: 0.030811675}
+  m_Center: {x: 0.000587531, y: 0.00021346162, z: -0.008048634}
 --- !u!1001 &1546404535
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -154954,7 +155427,8 @@ GameObject:
   - component: {fileID: 1547237674}
   - component: {fileID: 1547237673}
   - component: {fileID: 1547237672}
-  m_Layer: 0
+  - component: {fileID: 1547237675}
+  m_Layer: 18
   m_Name: Peaton luz 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -155033,6 +155507,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1356371306}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1547237675
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1547237671}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.003864095, y: 0.007531365, z: 0.027035091}
+  m_Center: {x: 0.00017395112, y: 0.00015010628, z: -0.006160351}
 --- !u!1 &1547886805
 GameObject:
   m_ObjectHideFlags: 0
@@ -161610,6 +162105,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1619684941}
   m_CullTransparentMesh: 1
+--- !u!1 &1620157408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1620157409}
+  m_Layer: 0
+  m_Name: q1 (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1620157409
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1620157408}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 34.09, y: 0, z: 56.379997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 385686076}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &1623867900
 GameObject:
   m_ObjectHideFlags: 0
@@ -165644,7 +166170,8 @@ GameObject:
   - component: {fileID: 1689507149}
   - component: {fileID: 1689507148}
   - component: {fileID: 1689507147}
-  m_Layer: 0
+  - component: {fileID: 1689507150}
+  m_Layer: 18
   m_Name: Peaton luz 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -165723,6 +166250,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 225521764}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 181.716}
+--- !u!65 &1689507150
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1689507146}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.07848803, y: 0.054729175, z: 0.025932578}
+  m_Center: {x: -0.03766127, y: 0.023902873, z: -0.005609107}
 --- !u!1 &1690722791
 GameObject:
   m_ObjectHideFlags: 0
@@ -184978,7 +185526,8 @@ GameObject:
   - component: {fileID: 1868598748}
   - component: {fileID: 1868598747}
   - component: {fileID: 1868598746}
-  m_Layer: 0
+  - component: {fileID: 1868598749}
+  m_Layer: 18
   m_Name: Peaton luz 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -185057,6 +185606,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1575471136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1868598749
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868598745}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0040851263, y: 0.008659252, z: 0.026461633}
+  m_Center: {x: 0.000284436, y: -0.00095314765, z: -0.0058736103}
 --- !u!1 &1868870279
 GameObject:
   m_ObjectHideFlags: 0
@@ -193135,7 +193705,8 @@ GameObject:
   - component: {fileID: 1962407709}
   - component: {fileID: 1962407708}
   - component: {fileID: 1962407707}
-  m_Layer: 0
+  - component: {fileID: 1962407710}
+  m_Layer: 18
   m_Name: Peaton luz 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -193214,6 +193785,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1776657105}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1962407710
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1962407706}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.003493329, y: 0.0071665617, z: 0.02614591}
+  m_Center: {x: -0.000011433953, y: -0.00034682566, z: -0.005715749}
 --- !u!1 &1962900830
 GameObject:
   m_ObjectHideFlags: 0
